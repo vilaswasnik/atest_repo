@@ -1,0 +1,13 @@
+---
+- name: install 3 packages
+  hosts: localhost
+  become: true
+  tasks:
+    - name: install tools
+      ansible.builtin.package:
+        name: "{{ item }}"
+        state: present
+      loop:
+        - curl
+        - wget
+        - vim

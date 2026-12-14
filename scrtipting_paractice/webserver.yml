@@ -1,0 +1,33 @@
+---
+- name : setup web server
+  hosts: localhost
+  become: true
+  tasks:
+    - name: install apache
+      ansible.builtin.package:
+        name: apache2
+        state: present
+
+    - name: check installed status of apache
+      ansible.builtin.command: dpkg -l '*apache*'
+      register: rpm_status
+
+    - name : Show present RPM version
+      ansible.builtin.debug:
+        msg: "rpm status {{rpm_status.stdout}}"
+
+
+    - name: start apache      
+      ansible.builtin.service:
+        name: apache2
+        state: started
+        enabled: true
+    
+    - name: check apache2 status 
+      ansible.builtin.command: systemctl is-active apache2
+      register: apache2_status 
+
+    - name: Show apache2 status
+      ansible.builtin.debug:
+        msg: "apache2 status : {{ apache2_status.stdout }}"
+
