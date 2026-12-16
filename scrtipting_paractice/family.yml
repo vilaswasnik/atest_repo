@@ -1,0 +1,22 @@
+---
+- name: install apache2 and httpd
+  become: true  
+  hosts: localhost
+  gather_facts: true
+ #    os_family: "{{ ansible_facts['os_family'] }}"
+  tasks:
+    - name: install apache2
+      ansible.builtin.apt:
+        name: apache2
+        state: present
+      when: ansible_facts['os_family'] == "Debian"
+      register: apache2_installed_status
+
+    - name: install httpd
+      ansible.builtin.apt:
+        name: httpd
+        state: present
+      when: ansible_facts['os_family'] == "RedHat"
+      register: httpd_installed_status
+
+
