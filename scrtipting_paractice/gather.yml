@@ -1,0 +1,16 @@
+---
+- name: gather  ansible distribution nad ansible default_ipv4
+  gather_facts: no
+  become: yes
+  hosts: localhost
+  tasks:
+    - name:
+      ansible.builtin.setup:
+        filter: 'ansible_distribution,ansible_default_ipv4'
+
+    - name: show filter facts
+      ansible.builtin.debug:
+        msg: 
+          - "distribution: {{ ansible_distribution }}"
+          - "default ipv4: {{ ansible_default_ipv4.address }}"
+
