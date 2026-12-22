@@ -1,0 +1,7 @@
+<!doctype html>
+<html>
+  <body>
+    <h1>Hostname: {{ ansible_facts['hostname'] }}</h1>
+    <p>IPv4 address: {{ ansible_facts['default_ipv4']['address'] }}</p>
+  </body>
+</html>
