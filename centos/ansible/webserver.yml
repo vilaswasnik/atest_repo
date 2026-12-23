@@ -2,6 +2,8 @@
 - name: Configure webservers
   hosts: webservers
   become: true
+  become_method: sudo
+  become_user: root
   gather_facts: true
   roles:
     - webserver
