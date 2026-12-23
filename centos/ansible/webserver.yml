@@ -1,7 +1,7 @@
 ---
 - name: Configure webservers
   hosts: webservers
-  become: false
+  become: true
   gather_facts: true
   roles:
     - webserver
