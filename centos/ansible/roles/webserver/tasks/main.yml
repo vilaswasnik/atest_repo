@@ -8,8 +8,8 @@
   ansible.builtin.template:
     src: index.html.j2
     dest: /var/www/html/index.html
-    owner: vilas
-    group: vilas
+    owner: root
+    group: root
     mode: "0644"
   notify: Restart httpd
 
