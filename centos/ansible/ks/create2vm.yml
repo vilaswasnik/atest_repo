@@ -1,0 +1,17 @@
+- hosts: windows
+  gather_facts: false
+  vars:
+    vmrun: 'C:\Program Files (x86)\VMware\VMware Workstation\vmrun.exe'
+    template: 'C:\VMWARE\kickstart\kickstart.vmx'
+    vms: [ansible-vm2, ansible-vm3]
+  tasks:
+    - name: Clone VMs
+      win_shell: "& '{{ vmrun }}' clone '{{ template }}' 'C:\\VMWARE\\{{ item }}\\{{ item }}.vmx' full -snapshot=template -cloneName={{ item }}"
+      loop: "{{ vms }}"
+    - name: Start VMs
+      win_shell: "& '{{ vmrun }}' start 'C:\\VMWARE\\{{ item }}\\{{ item }}.vmx' nogui"
+      loop: "{{ vms }}"
+    - name: List VMs
+      win_shell: "& '{{ vmrun }}' list"
+      register: out
+    - debug: var=out.stdout_lines

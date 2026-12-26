@@ -1,0 +1,18 @@
+- hosts: windows
+  gather_facts: false
+  vars:
+    vmrun: 'C:\Program Files (x86)\VMware\VMware Workstation\vmrun.exe'
+    template: 'C:\VMWARE\kickstart\kickstart.vmx'
+    new_vm: 'C:\VMWARE\ansible-vm1\ansible-vm1.vmx'
+  tasks:
+    - name: Snapshot template
+      win_shell: "& '{{ vmrun }}' snapshot '{{ template }}' template"
+      ignore_errors: true
+    - name: Clone VM
+      win_shell: "& '{{ vmrun }}' clone '{{ template }}' '{{ new_vm }}' full -snapshot=template -cloneName=ansible-vm1"
+    - name: Start VM
+      win_shell: "& '{{ vmrun }}' start '{{ new_vm }}' nogui"
+    - name: List VMs
+      win_shell: "& '{{ vmrun }}' list"
+      register: out
+    - debug: var=out.stdout_lines

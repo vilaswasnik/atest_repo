@@ -1,0 +1,19 @@
+- hosts: windows
+  gather_facts: false
+  vars:
+    vmrun: 'C:\Program Files (x86)\VMware\VMware Workstation\vmrun.exe'
+    template: 'C:\VMWARE\kickstart\kickstart.vmx'
+    count: 1
+  tasks:
+    - name: Find next VM number
+      win_shell: |
+        $nums = Get-ChildItem C:\VMWARE -Directory -Filter 'ansible-vm*' |
+          ForEach-Object { if ($_.Name -match 'ansible-vm(\d+)') { [int]$Matches[1] } }
+        if ($nums) { ($nums | Measure-Object -Maximum).Maximum + 1 } else { 1 }
+      register: next_num
+    - name: Clone VMs
+      win_shell: "& '{{ vmrun }}' clone '{{ template }}' 'C:\\VMWARE\\ansible-vm{{ item }}\\ansible-vm{{ item }}.vmx' full -snapshot=template -cloneName=ansible-vm{{ item }}"
+      loop: "{{ range(next_num.stdout | trim | int, (next_num.stdout | trim | int) + count) | list }}"
+    - name: Start VMs
+      win_shell: "& '{{ vmrun }}' start 'C:\\VMWARE\\ansible-vm{{ item }}\\ansible-vm{{ item }}.vmx' nogui"
+      loop: "{{ range(next_num.stdout | trim | int, (next_num.stdout | trim | int) + count) | list }}"

@@ -1,0 +1,29 @@
+- hosts: linux
+  become: true
+  serial: 1
+  tasks:
+    - name: Check updates
+      command: dnf check-update
+      register: upd
+      changed_when: false
+      failed_when: upd.rc not in [0,100]
+    - name: Show updates
+      debug: var=upd.stdout_lines
+    - name: Apply patches
+      dnf:
+        name: '*'
+        state: latest
+        update_only: true
+    - name: Reboot needed?
+      command: needs-restarting -r
+      register: reboot_check
+      changed_when: false
+      failed_when: false
+    - name: Reboot if needed
+      reboot:
+        reboot_timeout: 600
+      when: reboot_check.rc == 1
+    - name: Verify after patch
+      command: uname -r
+      register: kernel
+    - debug: var=kernel.stdout
