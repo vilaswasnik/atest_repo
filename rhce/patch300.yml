@@ -1,0 +1,27 @@
+---
+- name: Patch 300 servers in batch  
+  hosts: all
+  become: yes
+ # vars: {[env_name]}
+ # serial: - 50
+  tasks:  
+    - name: Apply patch to servers
+      ansible.builtin.dnf:
+        name: "*"
+        state: latest 
+        security: yes
+      register: patch_result
+
+    - name: Print patch results
+      ansible.builtin.debug:
+        var: patch_result
+        
+    - name: reboot check
+      ansible.builtin.shell: needs-restarting -r
+      register: reboot_check
+      changed_when: reboot_check.stdout|int > 0
+
+    - name: Reboot servers if required
+      ansible.builtin.reboot:
+        reboot_timeout: 600
+      when: patch_result.changed 

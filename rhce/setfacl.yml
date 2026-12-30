@@ -1,0 +1,24 @@
+---
+- name: Configure /srv/team
+  hosts: localhost
+  become: true
+  tasks:
+    - name: Ensure devops group exists
+      ansible.builtin.group:
+        name: devops
+        state: present
+
+    - name: Create directory with setgid and group permissions
+      ansible.builtin.file:
+        path: /srv/team
+        state: directory
+        group: devops
+        mode: '2770'
+
+    - name: Grant vilas rwx access
+      ansible.posix.acl:
+        path: /srv/team
+        entity: vilas
+        etype: user
+        permissions: rwx
+        state: present
